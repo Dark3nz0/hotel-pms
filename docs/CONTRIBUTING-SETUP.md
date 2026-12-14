@@ -31,6 +31,7 @@ pms-worker-night-audit/      bootstrap for the night audit container
 docker/<component>/          one Dockerfile per container
 docker-compose.yml           local and CI environment
 pms-architecture-tests/      ArchUnit and port contract tests
+conformance/                 black-box behaviour suite (Python, behave)
 docs/                        this folder
 ```
 
@@ -55,7 +56,9 @@ row-level security is bypassed (see [ADR 0005](adr/0005-multi-tenancy-rls.md)).
 7. Decisions that change architecture, scope or compliance behaviour get an ADR in `docs/adr/`.
 8. A new runtime component gets its own bootstrap module, Dockerfile, compose service with CPU and memory limits, its own
    database role and queues ([ADR 0007](adr/0007-container-per-component-bulkhead.md)).
-9. Review checklist: [REVIEW.md](REVIEW.md).
+9. New behaviour starts as a scenario in `conformance/features`, tagged with its requirement id; remove `@wip` when it
+   passes ([ADR 0008](adr/0008-executable-conformance-suite.md)).
+10. Review checklist: [REVIEW.md](REVIEW.md).
 
 ## Secrets
 Never commit secrets, PAC credentials, certificates (CSD files) or card data. Configuration refers to secrets by

@@ -1,0 +1,33 @@
+name: conformance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  # The job name "conformance" is the status check that the branch ruleset requires.
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: conformance/requirements.txt
+
+      - name: Install suite dependencies
+        run: pip install -r conformance/requirements.txt
+
+      # Parses every feature and checks that every step has a definition. Catches broken scenarios before the API exists.
+      - name: Validate scenarios (dry run)
+        working-directory: conformance
+        run: behave --dry-run features
+
+      # Runs for real as soon as the API container exists (task FND-9). Until then the step is skipped.
+      - name: Run the suite against a throwaway stack
+        if: ${{ hashFiles('docker/pms-api/Dockerfile') != '' }}
+        run: ./conformance/run_isolated.sh
