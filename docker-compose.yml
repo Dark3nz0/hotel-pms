@@ -1,0 +1,96 @@
+# Local and CI environment. Infrastructure only for now; application containers are added as their
+# bootstrap modules and Dockerfiles land (see docs/adr/0007-container-per-component-bulkhead.md).
+#
+#   cp .env.example .env
+#   docker compose up -d
+#   docker compose ps          # both services should become "healthy"
+
+name: hotel-pms
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_SUPERUSER}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD}
+      PMS_MIGRATOR_PASSWORD: ${PMS_MIGRATOR_PASSWORD}
+      PMS_API_PASSWORD: ${PMS_API_PASSWORD}
+      PMS_OUTBOX_PASSWORD: ${PMS_OUTBOX_PASSWORD}
+      PMS_CFDI_PASSWORD: ${PMS_CFDI_PASSWORD}
+      PMS_CHANNELS_PASSWORD: ${PMS_CHANNELS_PASSWORD}
+      PMS_NOTIFICATIONS_PASSWORD: ${PMS_NOTIFICATIONS_PASSWORD}
+      PMS_NIGHT_AUDIT_PASSWORD: ${PMS_NIGHT_AUDIT_PASSWORD}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+    networks: [data, devhost]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_SUPERUSER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1g
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST}
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:${RABBITMQ_AMQP_HOST_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_UI_HOST_PORT:-15672}:15672"
+    networks: [messaging, devhost]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768m
+
+  # --- application containers (add when the module and Dockerfile exist) --------------------------
+  # Each component: own image, own DB role and pool, own queues, own limits, internal networks only.
+  #
+  # pms-api:
+  #   build: { context: ., dockerfile: docker/pms-api/Dockerfile }
+  #   environment:
+  #     DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+  #     DB_USER: pms_api
+  #     DB_PASSWORD: ${PMS_API_PASSWORD}
+  #     DB_POOL_MAX: 20
+  #     RABBIT_URL: amqp://rabbitmq:5672/${RABBITMQ_DEFAULT_VHOST}
+  #   networks: [edge, data, messaging]
+  #   ports: ["8080:8080"]          # the only published application port
+  #   depends_on: { postgres: { condition: service_healthy }, rabbitmq: { condition: service_healthy } }
+  #   deploy: { resources: { limits: { cpus: "2.0", memory: 1g } } }
+  #
+  # pms-worker-cfdi:                # same pattern: pms_cfdi role, pool 5, queue pms.cfdi, egress to the PAC
+  #   networks: [data, messaging, egress]
+
+volumes:
+  pg-data:
+  rabbit-data:
+
+networks:
+  edge:        # reachable from the host or a gateway: only the API joins it
+  data:        # PostgreSQL and the components that use it
+    internal: true
+  messaging:   # RabbitMQ and the components that use it
+    internal: true
+  devhost:     # local only: lets the host reach published ports of internal services. Remove outside dev.
+  egress:      # components that call external services (PAC, channels, providers)
