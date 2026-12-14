@@ -14,7 +14,7 @@ BASE_URL=http://localhost:8080 behave features --tags=@FN-2
 ```
 
 ## Status
-All business scenarios are tagged `@wip`: they describe the intended behaviour but there is no API yet. When a capability is
+The `smoke` and `testkit` features run in CI against the real application. All business scenarios are tagged `@wip`: they describe the intended behaviour but the API does not exist yet. When a capability is
 implemented, remove `@wip` from its feature in the same pull request. Paths and payloads are **proposals** until the OpenAPI
 spec (`pms-v1.yaml`) exists; align them then.
 
@@ -34,8 +34,19 @@ spec (`pms-v1.yaml`) exists; align them then.
 | `RUN_WIP=1` | run scenarios tagged `@wip` |
 | `AUTH_ON=1` | run scenarios tagged `@auth` (server with authentication on) |
 
-The system must run with the **test profile** for setup that needs privileged access: creating tenants with ready-to-use
-tokens (`/api/v1/admin/...`), the controllable clock (`POST /test/clock`) and the mock PAC. The test profile must never be enabled in production.
+The system must run with the **testkit profile** for setup that needs privileged access: throw-away tenants with
+ready-to-use opaque tokens (`POST /test/tenants`, `POST /test/tenants/{id}/users`, `GET /test/whoami`) and the controllable
+clock (`GET/POST/DELETE /test/clock`). The mock PAC will join it with the CFDI port (task MX-T1).
+
+```sh
+./mvnw -Ptestkit -DskipTests package
+java -jar pms-app-api/target/pms-app-api-*-exec.jar --spring.profiles.active=testkit --server.port=18080
+BASE_URL=http://localhost:18080 behave conformance/features
+```
+
+Safety: the testkit module is compiled into the application only with `-Ptestkit`, so normal builds and production images do
+not contain it. It also refuses to start together with a `prod` or `production` profile, logs a loud warning, and ArchUnit
+forbids any other code from depending on it. `features/testkit.feature` proves the kit itself.
 
 ## Step vocabulary (port this to use another Gherkin runner)
 | Step | Meaning |

@@ -29,6 +29,16 @@
     </dependency>
     <dependency>
       <groupId>com.enzo.pms</groupId>
+      <artifactId>pms-adapter-time</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.enzo.pms</groupId>
+      <artifactId>pms-adapter-testkit</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.enzo.pms</groupId>
       <artifactId>pms-app-api</artifactId>
       <version>${project.version}</version>
       <scope>test</scope>

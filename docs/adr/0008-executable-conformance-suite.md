@@ -17,11 +17,14 @@ overbooking, tenant isolation, append-only postings, one invoice per charge, tax
   they run on a non-empty database.
 - Extra steps cover what a PMS needs: request headers (idempotency keys), bearer tokens, polling for outbox-driven work,
   parallel requests for races, and a controllable clock for night audit.
-- Setup that needs privilege (tenants with tokens, the clock, the mock PAC) uses a **test profile** of the application that
-  must never be enabled in production.
+- Setup that needs privilege (tenants with tokens, the clock, later the mock PAC) uses a **testkit** module and Spring profile.
+  The module is compiled into the application only with the Maven profile `-Ptestkit`, refuses to start with a production
+  profile, and no other code may depend on it (ArchUnit). Tokens in the testkit are opaque and in memory; production
+  authentication is separate (FND-8).
 - Scenarios start as `@wip` (specified, skipped). A capability is "done" when its `@wip` tag is removed and the scenarios pass.
-- CI runs a dry run on every pull request (all scenarios parse, all steps are defined) and the real suite against a throwaway
-  stack once the `pms-api` image exists. The CI check is named `conformance` and is required by the branch ruleset.
+- CI runs a dry run on every pull request (all scenarios parse, all steps are defined), then builds the application with
+  the testkit, starts it and runs every scenario that is not `@wip`. The CI check is named `conformance` and is required by
+  the branch ruleset. Once a container image exists the same suite runs against a throwaway compose stack (`run_isolated.sh`).
 - Compliance scenarios use the mock PAC and define their own tax rates. Real PAC sandbox checks are a separate suite.
 
 ## Alternatives considered
@@ -32,5 +35,5 @@ overbooking, tenant isolation, append-only postings, one invoice per charge, tax
 ## Consequences
 - A second toolchain (Python) lives in the repository.
 - The suite is slower than unit tests, so it covers business rules, not every input combination.
-- The test profile is a risk if misconfigured; the deployment checks must assert it is off in production.
+- The testkit is a risk if misconfigured; it is kept out of production builds, and deployment checks must assert the profile is off.
 - The mock PAC can drift from the real one; it proves our behaviour, not SAT acceptance.

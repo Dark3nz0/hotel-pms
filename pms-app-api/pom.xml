@@ -21,6 +21,10 @@
       <artifactId>pms-adapter-persistence</artifactId>
     </dependency>
     <dependency>
+      <groupId>com.enzo.pms</groupId>
+      <artifactId>pms-adapter-time</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
@@ -34,6 +38,22 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+
+  <profiles>
+    <!--
+      The testkit (test clock, test tenants and tokens) is compiled into the application only when this Maven profile is
+      active: ./mvnw -Ptestkit package. A normal build, and therefore every production image, does not contain it (ADR 0008).
+    -->
+    <profile>
+      <id>testkit</id>
+      <dependencies>
+        <dependency>
+          <groupId>com.enzo.pms</groupId>
+          <artifactId>pms-adapter-testkit</artifactId>
+        </dependency>
+      </dependencies>
+    </profile>
+  </profiles>
 
   <build>
     <plugins>

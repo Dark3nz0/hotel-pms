@@ -41,8 +41,8 @@ def _create_property_with_room_type(context, code, rooms, start, nights):
 @given('the platform admin creates tenant "a" and tenant "b" with one user each')
 def create_two_tenants(context):
     for key in ("a", "b"):
-        tenant = _api(context, "POST", "/api/v1/admin/tenants", {"name": f"{context.uid}-{key}"})
-        user = _api(context, "POST", f"/api/v1/admin/tenants/{tenant['id']}/users",
+        tenant = _api(context, "POST", "/test/tenants", {"name": f"{context.uid}-{key}"})
+        user = _api(context, "POST", f"/test/tenants/{tenant['id']}/users",
                     {"email": f"{context.uid}-{key}@example.test", "role": "owner"})
         context.vars[f"tenant_{key}"] = tenant["id"]
         context.vars[f"token_{key}"] = user["token"]   # test profile returns a ready-to-use bearer token
