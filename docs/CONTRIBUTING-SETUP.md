@@ -36,7 +36,8 @@ docs/                        this folder
 
 ## Local environment (intended)
 ```
-docker compose up -d postgres rabbitmq     # infrastructure only
+cp .env.example .env                       # first time only; .env is git-ignored
+docker compose up -d postgres rabbitmq     # infrastructure only (PostgreSQL on host port 5433, RabbitMQ UI on 15672)
 mvn -q verify                              # build, tests, architecture tests
 mvn -pl pms-app-api spring-boot:run        # run one component from the IDE
 docker compose up --build                  # full stack, one container per component
