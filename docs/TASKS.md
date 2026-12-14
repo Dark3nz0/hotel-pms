@@ -16,7 +16,7 @@ Status: draft backlog. Ids are stable. State: `todo`, `doing`, `done`.
 | FND-9 | Bootstrap module and Dockerfile per container (api, outbox, cfdi, channels, notifications, night audit) | todo |
 | FND-10 | docker-compose with healthchecks, CPU and memory limits, internal networks, only the API exposed | todo |
 | FND-11 | Per-component PostgreSQL roles with connection limits and statement timeout | doing (roles created in compose init; table grants come with migrations) |
-| FND-12 | Per-worker RabbitMQ queues, prefetch, retry and dead-letter queues | todo |
+| FND-12 | RabbitMQ definitions file: vhost `pms`, one user per component limited to its own queues, exchange, prefetch, retry and dead-letter queues | todo |
 | FND-13 | Resilience4j timeouts, retries and circuit breakers in external adapters | todo |
 | FND-14 | Bulkhead test: stop the PAC mock and verify the API stays healthy | todo |
 | FND-15 | Production platform: Kubernetes, cloud-agnostic (decided); `deploy/` manifests, Helm or Kustomize, registry | doing |

@@ -90,9 +90,17 @@ of pools approaches `max_connections`, or use the managed pooler of the database
 row-level security because the tenant is set with a transaction-scoped `set_config(..., true)`. Prepared statements and any
 session-level setting must be reviewed when it is introduced. Revisit when replicas are introduced (task FND-16).
 
+## RabbitMQ isolation
+Decision: **one vhost per environment (`pms`), and one RabbitMQ user per component limited to its own queues.**
+- Each component user gets configure, write and read permissions only on its own queue names (for example `pms.cfdi.*`),
+  plus read access to the shared `pms.events` exchange and write access only where it publishes.
+- A vhost per component is rejected: it would break the shared `pms.events` exchange unless bridged with shovel or federation.
+- Kafka was considered. It has no vhosts and isolates with ACLs and quotas, and adds replay, but it is heavier to run and
+  retry and dead-letter handling is manual. We stay on RabbitMQ for v1; the broker port ([ADR 0002](0002-outbox-and-broker-port.md))
+  keeps a Kafka adapter possible if replay or analytics become a requirement.
+- Implementation: RabbitMQ definitions file (users, permissions, exchange, queues, dead-letter queues) loaded at startup,
+  versioned in the repo (task FND-12).
+
 ## Open questions
-1. RabbitMQ isolation: one vhost per environment with one user per component (recommended), or a vhost per component.
-   A vhost per component breaks the shared `pms.events` exchange unless bridged. Kafka was raised as an alternative; it has
-   no vhosts and isolates with ACLs and quotas instead (see [ADR 0002](0002-outbox-and-broker-port.md) for the broker port).
-2. Helm or Kustomize for `deploy/`.
-3. Container registry if GitHub Container Registry is not acceptable.
+1. Helm or Kustomize for `deploy/`.
+2. Container registry if GitHub Container Registry is not acceptable.
