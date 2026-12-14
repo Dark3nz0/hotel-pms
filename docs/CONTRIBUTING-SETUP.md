@@ -63,6 +63,6 @@ reference (`secret_ref`) resolved from the environment or a secrets manager.
 
 ## Open questions
 1. CI provider (GitHub Actions assumed).
-   Production container platform and registry are also open (see ADR 0007).
+   Production target is Kubernetes without cloud lock-in; Helm or Kustomize and registry are still open (see ADR 0007).
 2. Branch protection and required reviewers.
 3. Code style tool (Spotless, Checkstyle).

@@ -19,7 +19,8 @@ Status: draft backlog. Ids are stable. State: `todo`, `doing`, `done`.
 | FND-12 | Per-worker RabbitMQ queues, prefetch, retry and dead-letter queues | todo |
 | FND-13 | Resilience4j timeouts, retries and circuit breakers in external adapters | todo |
 | FND-14 | Bulkhead test: stop the PAC mock and verify the API stays healthy | todo |
-| FND-15 | Pick production platform and image registry | todo |
+| FND-15 | Production platform: Kubernetes, cloud-agnostic (decided); `deploy/` manifests, Helm or Kustomize, registry | doing |
+| FND-16 | Revisit PgBouncer when running several replicas | todo |
 
 ## Database
 | Id | Task | State |

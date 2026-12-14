@@ -85,4 +85,4 @@ in one worker (for example the PAC is down) does not stop the API. Details in [A
 4. Which PAC provider first for CFDI stamping?
 5. Build a booking engine and channel manager, or integrate existing ones first?
 6. Team size and target date for an MVP.
-7. Production platform for the containers (Kubernetes, ECS, other).
+7. Helm or Kustomize for the Kubernetes manifests (platform is Kubernetes, cloud-agnostic; see ADR 0007).
