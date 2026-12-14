@@ -73,13 +73,13 @@ deployed.
 Decision: **Kubernetes, kept cloud-agnostic.**
 - One Deployment per component (same split as the compose services), with resource requests and limits, readiness and
   liveness probes, and NetworkPolicies matching the compose networks (only the API is exposed through an ingress).
-- Manifests live in the repo (`deploy/`, Helm chart or Kustomize, **TBD** which). No cloud-specific resource types in the
+- Manifests live in the repo (`deploy/`, **Kustomize**: a `base/` plus overlays per environment or cloud). No cloud-specific resource types in the
   base manifests; cloud differences go in overlays (ingress class, storage class, load balancer annotations).
 - Configuration from environment variables and Kubernetes Secrets or an external secrets operator behind the `secret_ref`
   reference. No cloud SDK in the core.
 - PostgreSQL and RabbitMQ are provided as a managed service or an operator, chosen per environment; the application only
   needs a JDBC URL and an AMQP URL.
-- Images are plain OCI images. Registry default is GitHub Container Registry until a customer environment requires another.
+- Images are plain OCI images. Registry is **GitHub Container Registry** (`ghcr.io`); a customer environment that requires another registry only changes the image name in its overlay.
 - A managed Kubernetes (EKS, GKE, AKS) or an on-premise cluster are all valid targets; ECS is not used because it ties the
   deployment to one cloud.
 
@@ -102,5 +102,4 @@ Decision: **one vhost per environment (`pms`), and one RabbitMQ user per compone
   versioned in the repo (task FND-12).
 
 ## Open questions
-1. Helm or Kustomize for `deploy/`.
-2. Container registry if GitHub Container Registry is not acceptable.
+None pending. Revisit PgBouncer when replicas are introduced (FND-16).

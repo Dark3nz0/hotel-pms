@@ -19,7 +19,7 @@ Status: draft backlog. Ids are stable. State: `todo`, `doing`, `done`.
 | FND-12 | RabbitMQ definitions file: vhost `pms`, one user per component limited to its own queues, exchange, prefetch, retry and dead-letter queues | todo |
 | FND-13 | Resilience4j timeouts, retries and circuit breakers in external adapters | todo |
 | FND-14 | Bulkhead test: stop the PAC mock and verify the API stays healthy | todo |
-| FND-15 | Production platform: Kubernetes, cloud-agnostic (decided); `deploy/` manifests, Helm or Kustomize, registry | doing |
+| FND-15 | Production platform: Kubernetes, cloud-agnostic, Kustomize in `deploy/`, images on GitHub Container Registry (all decided); write the manifests | todo |
 | FND-16 | Revisit PgBouncer when running several replicas | todo |
 
 ## Database
