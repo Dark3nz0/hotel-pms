@@ -1,0 +1,23 @@
+name: build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # Compiles every module, runs the unit tests and the ArchUnit rules (ADR 0001), and the Maven Enforcer rules.
+      - name: Build and test
+        run: ./mvnw -B verify
