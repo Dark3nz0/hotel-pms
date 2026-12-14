@@ -54,6 +54,99 @@ Status: draft backlog. Ids are stable. State: `todo`, `doing`, `done`.
 | MX-T4 | CFDI cancellation and status polling | todo |
 | MX-T5 | Privacy notice, consent and ARCO workflow | todo |
 
+## MVP scope (proposed, not confirmed by the product owner)
+Goal: one hotel can run daily operations legally in Mexico, end to end, without a second system.
+
+In the MVP: platform (PL-1 to PL-5), inventory and rates basics, front office (FO-1 to FO-4, FO-7), room status and daily
+tasks (HK-1, HK-2), folio, payments, night audit and invoicing (FN-1 to FN-5, FN-9), and the Mexico must-haves (MX-1, MX-2,
+MX-4 to MX-8). Without CFDI, taxes and guest registration a Mexican hotel cannot operate, so they are MVP, not "later".
+
+After the MVP, in this order: channel manager (RV-3) and booking engine (RV-4), groups and sales (FO-5, SC-2, SC-3),
+digital check-in and messaging (GX-1, GX-2), A/R and commissions (FN-6, FN-7), maintenance and inspections (HK-3, HK-4),
+then events, loyalty, mobile keys and GraphQL.
+
+One condition changes this: if the pilot hotel gets most of its bookings from OTAs, the channel manager (RV-3) moves into the
+MVP, because entering OTA bookings by hand does not scale. Confirm with the pilot (see open questions).
+
+## Feature tasks by area
+State is `todo` unless noted. "MVP" follows the proposal above.
+
+### Front office (FO)
+| Id | Task | Req | MVP |
+|---|---|---|---|
+| FO-T1 | Reservation aggregate: create, modify, cancel, multi-room | FO-1 | yes |
+| FO-T2 | Availability search and atomic hold/release (conditional updates) | FO-2 | yes |
+| FO-T3 | Check-in, check-out, room assignment, room move | FO-3 | yes |
+| FO-T4 | Guest profile CRUD, search by name (trigram), merge duplicates | FO-4 | yes |
+| FO-T5 | Cancellation and no-show policy snapshot at booking | FO-7 | yes |
+| FO-T6 | Group blocks and rooming lists | FO-5 | no |
+| FO-T7 | Shifts and cash drawer | FO-8 | no |
+| FO-T8 | Waitlist | FO-6 | no |
+
+### Housekeeping and rooms (HK)
+| Id | Task | Req | MVP |
+|---|---|---|---|
+| HK-T1 | Room status transitions (clean, dirty, inspected) and out-of-order periods | HK-1 | yes |
+| HK-T2 | Daily task generation and assignment by section | HK-2 | yes |
+| HK-T3 | Inspections with checklists | HK-3 | no |
+| HK-T4 | Maintenance work orders | HK-4 | no |
+| HK-T5 | Mobile housekeeping view (responsive web first) | HK-6 | no |
+| HK-T6 | Lost and found | HK-5 | no |
+
+### Revenue and distribution (RV)
+| Id | Task | Req | MVP |
+|---|---|---|---|
+| RV-T1 | Rate plans, prices per date and occupancy, restrictions | RV-1 | yes |
+| RV-T2 | Derived rates and packages | RV-2 | no |
+| RV-T3 | Channel gateway port, mock channel, push availability and rates | RV-3 | no (yes if pilot depends on OTAs) |
+| RV-T4 | Inbound bookings: raw store, idempotent import, mapping | RV-3 | no (same condition) |
+| RV-T5 | Booking engine decision: build or integrate | RV-4 | no |
+| RV-T6 | Pickup and forecast reports | RV-5 | no |
+
+### Sales and catering (SC)
+| Id | Task | Req | MVP |
+|---|---|---|---|
+| SC-T1 | Accounts, contacts, negotiated contracts | SC-1, SC-2 | no |
+| SC-T2 | Group blocks with cutoff and attrition | SC-3 | no |
+| SC-T3 | Events, function space with no overlap, BEO versions | SC-4 | no |
+
+### Finance (FN)
+| Id | Task | Req | MVP |
+|---|---|---|---|
+| FN-T1 | Folio and split billing windows | FN-1 | yes |
+| FN-T2 | Append-only postings and reversals | FN-2 | yes |
+| FN-T3 | Payments (cash, card token, transfer, SPEI) and payment gateway port | FN-3 | yes |
+| FN-T4 | Night audit and business date rollover per property time zone | FN-4 | yes |
+| FN-T5 | Invoice from folio, each posting invoiced once | FN-5 | yes |
+| FN-T6 | Multi-currency and exchange rates (MXN base, USD) | FN-9 | yes |
+| FN-T7 | Accounts receivable and city ledger | FN-6 | no |
+| FN-T8 | Commissions | FN-7 | no |
+| FN-T9 | GL journals and ERP export | FN-8 | no |
+
+### Guest experience (GX)
+| Id | Task | Req | MVP |
+|---|---|---|---|
+| GX-T1 | Message templates and notification port (email first) | GX-2 | no |
+| GX-T2 | Digital pre-arrival check-in and registration form | GX-1 | no |
+| GX-T3 | WhatsApp provider adapter | GX-2 | no |
+| GX-T4 | Upsells and service requests | GX-3 | no |
+| GX-T5 | Loyalty program | GX-4 | no |
+| GX-T6 | Mobile keys | GX-5 | no |
+| GX-T7 | Post-stay surveys | GX-6 | no |
+
+### Enterprise and platform (PL)
+| Id | Task | Req | MVP |
+|---|---|---|---|
+| PL-T1 | Tenant, property and group management API | PL-1 | yes |
+| PL-T2 | Authentication, roles and permissions per property or group | PL-2 | yes |
+| PL-T3 | Settings and feature flags | PL-3 | yes |
+| PL-T4 | Audit log written by the application | PL-4 | yes |
+| PL-T5 | OpenAPI v1 spec, Problem Details errors, idempotency keys | PL-5 | yes |
+| PL-T6 | Webhooks with signing and retries | PL-6 | no |
+| PL-T7 | Reporting read models | PL-8 | no |
+| PL-T8 | GraphQL adapter | PL-7 | no |
+
 ## Open questions
 1. Owners and estimates are not assigned yet.
 2. Priority between channel manager and housekeeping for the pilot.
+3. Confirm the proposed MVP scope with the product owner, and whether the pilot hotel depends on OTA bookings (moves RV-3 into the MVP).
