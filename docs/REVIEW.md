@@ -37,6 +37,7 @@ Use this for every pull request. Tick what applies; explain what is skipped.
 - [ ] Errors use Problem Details with stable codes.
 
 ## Tests and docs
+- [ ] New or changed behaviour has a conformance scenario tagged with its requirement id; `@wip` removed when it passes.
 - [ ] Unit tests for domain rules; contract tests for ports; integration test with Testcontainers where a database or broker is involved.
 - [ ] ArchUnit tests still pass.
 - [ ] Docs and ADRs updated when behaviour or decisions change.
