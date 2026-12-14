@@ -25,7 +25,7 @@ Status: draft backlog. Ids are stable. State: `todo`, `doing`, `done`.
 ## Database
 | Id | Task | State |
 |---|---|---|
-| DB-1 | V2 inventory and guest | todo |
+| DB-1 | V2 inventory and guest | done (PR "Flyway V2") |
 | DB-2 | V3 revenue and rates | todo |
 | DB-3 | V4 front office | todo |
 | DB-4 | V5 finance (append-only postings, balanced journals) | todo |
