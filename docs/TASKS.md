@@ -149,5 +149,4 @@ State is `todo` unless noted. "MVP" follows the proposal above.
 ## Open questions
 1. Owners and estimates are not assigned yet.
 2. Priority between channel manager and housekeeping for the pilot.
-
-3. Confirm the proposed MVP scope with the product owner, and whether the pilot hotel depends on OTA bookings (moves RV-3 into the MVP).\n
+3. Confirm the proposed MVP scope with the product owner, and whether the pilot hotel depends on OTA bookings (moves RV-3 into the MVP).
