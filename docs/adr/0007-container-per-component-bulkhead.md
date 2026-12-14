@@ -65,10 +65,41 @@ deployed.
 - More images, pipelines and configuration to maintain; compose files and Dockerfiles become part of the codebase.
 - Local development needs Docker. A single-process dev mode (all adapters, in-memory broker) stays available for fast tests.
 - Observability must correlate across containers (correlation id from HTTP header into events, shared trace context).
-- Production orchestration (Kubernetes, ECS or other) is **TBD**; compose is local and CI only.
+- Production orchestration is **Kubernetes, without lock-in to a cloud** (see "Production platform" below). Compose is for
+  local development and CI only.
 - Architecture tests also check that a bootstrap module does not include adapters it should not.
 
+## Production platform
+Decision: **Kubernetes, kept cloud-agnostic.**
+- One Deployment per component (same split as the compose services), with resource requests and limits, readiness and
+  liveness probes, and NetworkPolicies matching the compose networks (only the API is exposed through an ingress).
+- Manifests live in the repo (`deploy/`, **Kustomize**: a `base/` plus overlays per environment or cloud). No cloud-specific resource types in the
+  base manifests; cloud differences go in overlays (ingress class, storage class, load balancer annotations).
+- Configuration from environment variables and Kubernetes Secrets or an external secrets operator behind the `secret_ref`
+  reference. No cloud SDK in the core.
+- PostgreSQL and RabbitMQ are provided as a managed service or an operator, chosen per environment; the application only
+  needs a JDBC URL and an AMQP URL.
+- Images are plain OCI images. Registry is **GitHub Container Registry** (`ghcr.io`); a customer environment that requires another registry only changes the image name in its overlay.
+- A managed Kubernetes (EKS, GKE, AKS) or an on-premise cluster are all valid targets; ECS is not used because it ties the
+  deployment to one cloud.
+
+## PgBouncer
+Decision: **not now.** Each component keeps its own small pool and its own database role with a connection limit.
+Recommendation for later: add PgBouncer (transaction pooling) when we run several replicas of a component or when the sum
+of pools approaches `max_connections`, or use the managed pooler of the database provider. It is compatible with our
+row-level security because the tenant is set with a transaction-scoped `set_config(..., true)`. Prepared statements and any
+session-level setting must be reviewed when it is introduced. Revisit when replicas are introduced (task FND-16).
+
+## RabbitMQ isolation
+Decision: **one vhost per environment (`pms`), and one RabbitMQ user per component limited to its own queues.**
+- Each component user gets configure, write and read permissions only on its own queue names (for example `pms.cfdi.*`),
+  plus read access to the shared `pms.events` exchange and write access only where it publishes.
+- A vhost per component is rejected: it would break the shared `pms.events` exchange unless bridged with shovel or federation.
+- Kafka was considered. It has no vhosts and isolates with ACLs and quotas, and adds replay, but it is heavier to run and
+  retry and dead-letter handling is manual. We stay on RabbitMQ for v1; the broker port ([ADR 0002](0002-outbox-and-broker-port.md))
+  keeps a Kafka adapter possible if replay or analytics become a requirement.
+- Implementation: RabbitMQ definitions file (users, permissions, exchange, queues, dead-letter queues) loaded at startup,
+  versioned in the repo (task FND-12).
+
 ## Open questions
-1. Production platform (Kubernetes, ECS, other) and image registry.
-2. Do we add PgBouncer between containers and PostgreSQL from the start?
-3. Separate RabbitMQ vhost per component, or per environment only?
+None pending. Revisit PgBouncer when replicas are introduced (FND-16).
