@@ -6,6 +6,8 @@ Status: draft. Dates are **TBD** until team size and MVP date are decided.
 - Maven multi-module skeleton, ArchUnit rules, CI.
 - Flyway V1 `platform` schema (done, see PR "Flyway V1 platform schema").
 - Docs and ADRs (this folder).
+- Container per component with bulkhead limits ([ADR 0007](adr/0007-container-per-component-bulkhead.md)): API and outbox
+  relay first, workers added as their capability lands.
 - Exit: build passes in CI; architecture tests enforce module boundaries.
 
 ## Phase 1: core stay flow (MVP)

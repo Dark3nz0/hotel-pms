@@ -30,6 +30,8 @@ Detailed requirements per area: [BLUEPRINT.md](BLUEPRINT.md). Compliance detail:
 - **Events:** transactional outbox, RabbitMQ behind a broker port ([ADR 0002](adr/0002-outbox-and-broker-port.md)).
 - **Database:** PostgreSQL, schemas per area, tenant isolation with row-level security
   ([ADR 0003](adr/0003-postgresql-and-narrow-db-logic.md), [ADR 0005](adr/0005-multi-tenancy-rls.md)).
+- **Deployment:** one container per component (API, outbox relay, CFDI, channels, notifications, night audit) for bulkhead
+  isolation ([ADR 0007](adr/0007-container-per-component-bulkhead.md)).
 - **Providers:** CFDI PAC, payments, channel managers and notifications are pluggable
   ([ADR 0006](adr/0006-pluggable-providers.md)).
 
@@ -50,8 +52,25 @@ Detailed requirements per area: [BLUEPRINT.md](BLUEPRINT.md). Compliance detail:
 ## Modules
 `pms-domain`, `pms-application`, `pms-adapter-persistence`, `pms-adapter-messaging`, `pms-adapter-outbox`,
 `pms-adapter-web-rest`, `pms-adapter-web-graphql` (placeholder), `pms-adapter-cfdi`, `pms-adapter-payments`,
-`pms-adapter-channels`, `pms-adapter-notifications`, `pms-bootstrap`, `pms-architecture-tests`.
+`pms-adapter-channels`, `pms-adapter-notifications`, one bootstrap module per container (`pms-app-api`,
+`pms-worker-outbox`, `pms-worker-cfdi`, `pms-worker-channels`, `pms-worker-notifications`, `pms-worker-night-audit`),
+`pms-architecture-tests`.
 Package root: `com.enzo.pms`. Dependency rules are in [ADR 0001](adr/0001-hexagonal-modular-monolith.md).
+
+## Runtime containers (bulkhead)
+```
+ internet --> [pms-api] ----------+
+                                  v
+                      [postgres]  [rabbitmq]
+                         ^   ^        ^   ^   ^   ^
+   [pms-worker-outbox] --+   |        |   |   |   |
+   [pms-worker-cfdi] --------+--------+   |   |   |  --> PAC (external)
+   [pms-worker-channels] ----+------------+   |   |  --> OTAs (external)
+   [pms-worker-notifications] ---------------+   |  --> email / WhatsApp
+   [pms-worker-night-audit] ---------------------+
+```
+Each container has its own image, resource limits, database role and pool, queues, timeouts and circuit breakers. A failure
+in one worker (for example the PAC is down) does not stop the API. Details in [ADR 0007](adr/0007-container-per-component-bulkhead.md).
 
 ## Out of scope for v1
 - Operations outside Mexico (other tax regimes, other languages beyond Spanish and English).
@@ -66,3 +85,4 @@ Package root: `com.enzo.pms`. Dependency rules are in [ADR 0001](adr/0001-hexago
 4. Which PAC provider first for CFDI stamping?
 5. Build a booking engine and channel manager, or integrate existing ones first?
 6. Team size and target date for an MVP.
+7. Production platform for the containers (Kubernetes, ECS, other).

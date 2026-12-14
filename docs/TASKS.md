@@ -13,6 +13,13 @@ Status: draft backlog. Ids are stable. State: `todo`, `doing`, `done`.
 | FND-6 | CI pipeline: build, test, Flyway against PostgreSQL service, OpenAPI lint | todo |
 | FND-7 | Local environment with docker compose (PostgreSQL, RabbitMQ) | todo |
 | FND-8 | Pick authentication provider | todo |
+| FND-9 | Bootstrap module and Dockerfile per container (api, outbox, cfdi, channels, notifications, night audit) | todo |
+| FND-10 | docker-compose with healthchecks, CPU and memory limits, internal networks, only the API exposed | todo |
+| FND-11 | Per-component PostgreSQL roles with connection limits and statement timeout | todo |
+| FND-12 | Per-worker RabbitMQ queues, prefetch, retry and dead-letter queues | todo |
+| FND-13 | Resilience4j timeouts, retries and circuit breakers in external adapters | todo |
+| FND-14 | Bulkhead test: stop the PAC mock and verify the API stays healthy | todo |
+| FND-15 | Pick production platform and image registry | todo |
 
 ## Database
 | Id | Task | State |

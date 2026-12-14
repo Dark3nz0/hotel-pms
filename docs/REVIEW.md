@@ -9,6 +9,13 @@ Use this for every pull request. Tick what applies; explain what is skipped.
 - [ ] Controllers contain no business logic; DTOs do not reach the application layer.
 - [ ] A new event follows the envelope and versioning rules ([ADR 0002](adr/0002-outbox-and-broker-port.md)).
 
+## Containers and bulkheads
+- [ ] New runtime component has its own bootstrap module, Dockerfile and compose service with resource limits.
+- [ ] It uses its own database role, pool size and queues; it never shares the API pool.
+- [ ] External calls have timeouts, retries with backoff and a circuit breaker.
+- [ ] The API does not call workers synchronously; work goes through the outbox.
+- [ ] Only `pms-api` is exposed; workers and infrastructure stay on internal networks.
+
 ## Database
 - [ ] New migration is a new numbered file; no edits to merged files.
 - [ ] Tenant tables have `tenant_id`, RLS policy and composite foreign keys.

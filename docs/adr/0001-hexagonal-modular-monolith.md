@@ -8,9 +8,10 @@ managers may change. A small team cannot operate many microservices, and a PMS n
 (for example no double booking).
 
 ## Decision
-- One deployable application, split into Maven modules: `pms-domain`, `pms-application`, adapter modules, `pms-bootstrap`.
+- One codebase and domain model, split into Maven modules: `pms-domain`, `pms-application`, adapter modules, and thin
+  bootstrap modules (one per runtime container, see [ADR 0007](0007-container-per-component-bulkhead.md)).
 - Dependencies point inward only. `pms-domain` depends on nothing; `pms-application` depends on `pms-domain`; adapters
-  depend on application and domain; only `pms-bootstrap` sees everything.
+  depend on application and domain; only the bootstrap modules see the adapters they wire.
 - Inbound ports are use cases. Outbound ports are interfaces in domain language (repositories, event publisher, clock,
   CFDI, payments, channels, notifications). Adapters implement them.
 - Add a port only where change is plausible or a test seam is needed. Do not wrap logging or JSON libraries.

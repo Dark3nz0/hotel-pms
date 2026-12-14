@@ -12,7 +12,7 @@ Mexico has many PACs, payment acquirers and channel connections, and customers d
 - A registry resolves the provider from configuration, per tenant or property when needed. Choice and secret references are
   stored in `platform.integration_config`; secrets themselves live in a secrets manager.
 - Adapters are switched with `@ConditionalOnProperty` or per-tenant settings, only in adapter auto-configuration or
-  `pms-bootstrap`.
+  the bootstrap modules.
 - Every port ships a `mock` or in-memory provider for tests, local runs and demos.
 - Provider-neutral documents in the core (for example `CfdiDocument`); the CFDI 4.0 XML mapping lives inside the adapter.
 - Tax rates, SAT codes and ISH rules are data, versioned by validity dates, never constants.
