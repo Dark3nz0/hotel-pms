@@ -21,9 +21,9 @@ Status: draft backlog. Ids are stable. State: `todo`, `doing`, `done`.
 | FND-14 | Bulkhead test: stop the PAC mock and verify the API stays healthy | todo |
 | FND-15 | Production platform: Kubernetes, cloud-agnostic, Kustomize in `deploy/`, images on GitHub Container Registry (all decided); write the manifests | todo |
 | FND-16 | Revisit PgBouncer when running several replicas | todo |
-| FND-17 | Conformance suite skeleton, `@wip` scenarios, CI dry run ([ADR 0008](adr/0008-executable-conformance-suite.md)) | doing |
+| FND-17 | Conformance suite skeleton, `@wip` scenarios, CI dry run ([ADR 0008](adr/0008-executable-conformance-suite.md)) | done |
 | FND-18 | Test profile: tenant bootstrap with tokens, `POST /test/clock`, mock PAC | todo |
-| FND-19 | GitHub ruleset requiring the `conformance` check on `main` | todo |
+| FND-19 | GitHub ruleset `main-protection`: PR required, `conformance` check required, no force push or deletion | done |
 | FND-20 | Align conformance paths and payloads with `pms-v1.yaml`, remove `@wip` per capability | todo |
 
 ## Database
