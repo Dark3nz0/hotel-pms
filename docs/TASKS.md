@@ -7,10 +7,10 @@ Status: draft backlog. Ids are stable. State: `todo`, `doing`, `done`.
 |---|---|---|
 | FND-1 | Flyway V1 platform schema | done (PR #1) |
 | FND-2 | Docs structure and ADRs | doing (this PR) |
-| FND-3 | Maven multi-module skeleton with package root `com.enzo.pms` | todo |
-| FND-4 | ArchUnit rules: domain pure, application independent of adapters, adapters independent of each other | todo |
-| FND-5 | Maven Enforcer rule banning Spring in `pms-domain` | todo |
-| FND-6 | CI pipeline: build, test, Flyway against PostgreSQL service, OpenAPI lint | todo |
+| FND-3 | Maven multi-module skeleton with package root `com.enzo.pms` | done (domain, application, adapter-persistence, app-api, architecture-tests; other adapter and worker modules are added with their capability) |
+| FND-4 | ArchUnit rules: domain pure, application independent of adapters, adapters independent of each other | done |
+| FND-5 | Maven Enforcer rule banning Spring in `pms-domain` | done (also `pms-application`) |
+| FND-6 | CI pipeline: build, test, Flyway against PostgreSQL service, OpenAPI lint | doing (`build` workflow runs `./mvnw verify`; Flyway and OpenAPI lint pending) |
 | FND-7 | Local environment with docker compose (PostgreSQL, RabbitMQ) | done |
 | FND-8 | Pick authentication provider | todo |
 | FND-9 | Bootstrap module and Dockerfile per container (api, outbox, cfdi, channels, notifications, night audit) | todo |

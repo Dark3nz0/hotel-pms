@@ -3,8 +3,8 @@
 Status: draft. The code skeleton does not exist yet (task FND-3), so build commands below are the intended ones.
 
 ## Prerequisites
-- JDK 21
-- Maven 3.9+
+- JDK 21 or newer (the build targets Java 21)
+- Maven is optional: use the wrapper `./mvnw`
 - Docker (PostgreSQL and RabbitMQ for local runs and Testcontainers)
 - PostgreSQL client tools (`psql`) optional
 - GitHub CLI `gh` for pull requests
@@ -39,8 +39,8 @@ docs/                        this folder
 ```
 cp .env.example .env                       # first time only; .env is git-ignored
 docker compose up -d postgres rabbitmq     # infrastructure only (PostgreSQL on host port 5433, RabbitMQ UI on 15672)
-mvn -q verify                              # build, tests, architecture tests
-mvn -pl pms-app-api spring-boot:run        # run one component from the IDE
+./mvnw verify                              # build, tests, architecture tests (the Maven wrapper downloads Maven)
+./mvnw -pl pms-app-api -am spring-boot:run # run the API from the command line; health at http://localhost:8080/actuator/health
 docker compose up --build                  # full stack, one container per component
 ```
 The Flyway migrations run automatically at startup. The application must connect as a non-owner database role, otherwise

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.enzo.pms</groupId>
+    <artifactId>pms-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+  <artifactId>pms-architecture-tests</artifactId>
+  <name>pms-architecture-tests</name>
+  <description>ArchUnit rules that enforce the boundaries of ADR 0001 across all modules.</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.enzo.pms</groupId>
+      <artifactId>pms-domain</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.enzo.pms</groupId>
+      <artifactId>pms-application</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.enzo.pms</groupId>
+      <artifactId>pms-adapter-persistence</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.enzo.pms</groupId>
+      <artifactId>pms-app-api</artifactId>
+      <version>${project.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId>
+      <artifactId>archunit-junit5</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>
