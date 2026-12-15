@@ -10,6 +10,8 @@ jobs:
   conformance:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      PORT: "18080"
     steps:
       - uses: actions/checkout@v4
 
@@ -19,15 +21,39 @@ jobs:
           cache: pip
           cache-dependency-path: conformance/requirements.txt
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
       - name: Install suite dependencies
         run: pip install -r conformance/requirements.txt
 
-      # Parses every feature and checks that every step has a definition. Catches broken scenarios before the API exists.
+      # Parses every feature and checks that every step has a definition, including scenarios still tagged @wip.
       - name: Validate scenarios (dry run)
         working-directory: conformance
         run: behave --dry-run features
 
-      # Runs for real as soon as the API container exists (task FND-9). Until then the step is skipped.
-      - name: Run the suite against a throwaway stack
-        if: ${{ hashFiles('docker/pms-api/Dockerfile') != '' }}
-        run: ./conformance/run_isolated.sh
+      # The testkit (test clock, test tenants and tokens) is compiled in only with -Ptestkit; production builds never have it.
+      - name: Build the application with the testkit
+        run: ./mvnw -B -q -Ptestkit -DskipTests package
+
+      - name: Start the application
+        run: |
+          nohup java -jar pms-app-api/target/pms-app-api-*-exec.jar \
+            --spring.profiles.active=testkit --server.port="$PORT" > app.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf "http://localhost:$PORT/actuator/health" > /dev/null && exit 0
+            sleep 1
+          done
+          echo "application did not become healthy"; cat app.log; exit 1
+
+      # Scenarios tagged @wip are skipped until their capability exists (ADR 0008).
+      - name: Run the suite
+        working-directory: conformance
+        run: BASE_URL="http://localhost:$PORT" behave features
+
+      - name: Application log
+        if: failure()
+        run: cat app.log

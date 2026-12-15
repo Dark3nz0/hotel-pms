@@ -35,4 +35,10 @@ class ArchitectureTest {
     static final ArchRule adapters_are_independent_of_each_other =
         slices().matching("com.enzo.pms.adapter.(*)..").should().notDependOnEachOther()
             .allowEmptyShould(true);
+
+    /** The testkit is wired only by Spring auto-configuration (profile testkit), never referenced from other code. */
+    @ArchTest
+    static final ArchRule nothing_depends_on_the_testkit =
+        noClasses().that().resideOutsideOfPackage("..adapter.testkit..")
+            .should().dependOnClassesThat().resideInAPackage("..adapter.testkit..");
 }
